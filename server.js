@@ -5,7 +5,7 @@ const path = require('path');
 const port = 3000;
 
 http.createServer((req, res) => {
-    let url = req.url === '/' ? '/sender.html' : req.url;
+    let url = req.url === '/' ? '/index.html' : req.url;
     let filePath = path.join(__dirname, url);
     
     const extname = path.extname(filePath);
