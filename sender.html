@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Send Template — The Orchestrators</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0a0a0a;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .header img {
+      width: 180px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #666;
+      letter-spacing: 0.3px;
+    }
+
+    /* Card */
+    .card {
+      background: #111111;
+      border: 1px solid #1f1f1f;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .card-accent {
+      height: 3px;
+      background: linear-gradient(90deg, #00c6ff, #7b2ff7, #f7931e);
+    }
+
+    .card-body {
+      padding: 32px;
+    }
+
+    /* Template Selector */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #555;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .template-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .template-btn {
+      flex: 1;
+      background: #161616;
+      border: 1.5px solid #222;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .template-btn:hover {
+      border-color: #333;
+      background: #1a1a1a;
+    }
+
+    .template-btn.active-onboarding {
+      border-color: rgba(0, 198, 255, 0.5);
+      background: rgba(0, 198, 255, 0.06);
+      box-shadow: 0 0 20px rgba(0, 198, 255, 0.08);
+    }
+
+    .template-btn.active-inprogress {
+      border-color: rgba(247, 147, 30, 0.5);
+      background: rgba(247, 147, 30, 0.06);
+      box-shadow: 0 0 20px rgba(247, 147, 30, 0.08);
+    }
+
+    .template-btn.active-deboarding {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.06);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.08);
+    }
+
+    .template-btn .icon {
+      font-size: 20px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .template-btn .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #888;
+      letter-spacing: 0.5px;
+      transition: color 0.25s;
+    }
+
+    .template-btn.active-onboarding .label {
+      color: #00c6ff;
+    }
+
+    .template-btn.active-inprogress .label {
+      color: #f7931e;
+    }
+
+    .template-btn.active-deboarding .label {
+      color: #22c55e;
+    }
+
+    .template-btn .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .template-btn.active-onboarding .dot {
+      background: #00c6ff;
+      opacity: 1;
+    }
+
+    .template-btn.active-inprogress .dot {
+      background: #f7931e;
+      opacity: 1;
+    }
+
+    .template-btn.active-deboarding .dot {
+      background: #22c55e;
+      opacity: 1;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: #1f1f1f;
+      margin: 4px 0 24px 0;
+    }
+
+    /* Form Fields */
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .field-input {
+      width: 100%;
+      background: #161616;
+      border: 1px solid #222;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-input::placeholder {
+      color: #444;
+    }
+
+    .field-input:focus {
+      border-color: #333;
+      box-shadow: 0 0 0 3px rgba(123, 47, 247, 0.08);
+    }
+
+    .field-input.textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.6;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .field-row .field-group {
+      flex: 1;
+    }
+
+    /* Dynamic fields container */
+    #dynamic-fields {
+      transition: opacity 0.3s ease;
+    }
+
+    /* Send buttons */
+    .send-section {
+      margin-top: 28px;
+    }
+
+    .send-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-send {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-email {
+      background: linear-gradient(135deg, #7b2ff7, #00c6ff);
+      color: #fff;
+    }
+
+    .btn-email:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(123, 47, 247, 0.3);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+    }
+
+    .btn-copy {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #aaa;
+      font-size: 11px;
+    }
+
+    .btn-copy:hover {
+      background: #222;
+      border-color: #444;
+      color: #fff;
+    }
+
+    .btn-gmail {
+      background: #c5221f;
+      color: #fff;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .btn-gmail:hover {
+      background: #d93025;
+      box-shadow: 0 6px 20px rgba(217, 48, 37, 0.3);
+    }
+
+    .btn-whatsapp:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-send:active {
+      transform: translateY(0);
+    }
+
+    /* Preview strip */
+    .preview-strip {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .btn-preview {
+      background: none;
+      border: 1px solid #222;
+      color: #555;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-preview:hover {
+      border-color: #333;
+      color: #888;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 500px) {
+      .template-selector {
+        flex-direction: column;
+      }
+
+      .field-row {
+        flex-direction: column;
+      }
+
+      .send-buttons {
+        flex-direction: column;
+      }
+
+      .card-body {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <img src="logo.png" alt="The Orchestrators">
+      <h1>Client Messenger</h1>
+      <p>Fill in the details, pick a template, and send.</p>
+    </div>
+
+    <!-- Card -->
+    <div class="card">
+      <div class="card-accent"></div>
+      <div class="card-body">
+
+        <!-- Template Selector -->
+        <div class="section-label">Select Template</div>
+        <div class="template-selector">
+          <div class="template-btn active-onboarding" data-template="onboarding" onclick="selectTemplate('onboarding')">
+            <span class="dot"></span>
+            <span class="icon">🚀</span>
+            <span class="label">Onboarding</span>
+          </div>
+          <div class="template-btn" data-template="inprogress" onclick="selectTemplate('inprogress')">
+            <span class="dot"></span>
+            <span class="icon">⚡</span>
+            <span class="label">In-Progress</span>
+          </div>
+          <div class="template-btn" data-template="deboarding" onclick="selectTemplate('deboarding')">
+            <span class="dot"></span>
+            <span class="icon">✅</span>
+            <span class="label">Deboarding</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Common Fields -->
+        <div class="section-label">Client Details</div>
+
+        <div class="field-group">
+          <div class="field-label">Client Name</div>
+          <input type="text" class="field-input" id="clientName" placeholder="e.g. Rahul Sharma">
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Project Name</div>
+            <input type="text" class="field-input" id="projectName" placeholder="e.g. Brand Website">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Scope</div>
+            <input type="text" class="field-input" id="scope" placeholder="e.g. Website / Portfolio">
+          </div>
+        </div>
+
+        <!-- Dynamic fields based on template -->
+        <div id="dynamic-fields">
+          <!-- Onboarding fields (default) -->
+          <div class="field-row">
+            <div class="field-group">
+              <div class="field-label">Kickoff Date</div>
+              <input type="date" class="field-input" id="kickoffDate">
+            </div>
+            <div class="field-group">
+              <div class="field-label">Your Contact Person</div>
+              <input type="text" class="field-input" id="contactPerson" placeholder="e.g. Sunny">
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipient Info -->
+        <div class="divider" style="margin-top:24px;"></div>
+        <div class="section-label">Recipient</div>
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Email Address</div>
+            <input type="email" class="field-input" id="recipientEmail" placeholder="client@example.com">
+          </div>
+          <div class="field-group">
+            <div class="field-label">WhatsApp Number</div>
+            <input type="tel" class="field-input" id="recipientPhone" placeholder="919876543210">
+          </div>
+        </div>
+
+        <!-- Send Buttons -->
+        <div class="send-section">
+          <div class="section-label">Send Via</div>
+          <div class="send-buttons">
+            <button class="btn-send btn-email" onclick="sendEmail()">
+              <span>📩</span> App
+            </button>
+            <button class="btn-send btn-gmail" onclick="sendViaGmail()" style="margin-top:0;">
+              <span>🌐</span> Gmail
+            </button>
+            <button class="btn-send btn-whatsapp" onclick="sendWhatsApp()">
+              <span>💬</span> WhatsApp
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 10px;">
+            <button class="btn-send btn-copy" style="padding: 10px;" onclick="copySubject()">
+              <span>📋</span> Copy Subject
+            </button>
+            <button class="btn-send btn-copy" style="padding: 10px;" onclick="copyMessage()">
+              <span>📋</span> Copy Body
+            </button>
+          </div>
+          <div class="preview-strip">
+            <button class="btn-preview" onclick="previewTemplate()">👁 Preview Template</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentTemplate = 'onboarding';
+
+    // ——— Template Selector ———
+
+    function selectTemplate(template) {
+      currentTemplate = template;
+      // Clear all active states
+      document.querySelectorAll('.template-btn').forEach(btn => {
+        btn.className = 'template-btn';
+      });
+
+      // Set active
+      const activeBtn = document.querySelector(`[data-template="${template}"]`);
+      const classMap = {
+        onboarding: 'active-onboarding',
+        inprogress: 'active-inprogress',
+        deboarding: 'active-deboarding'
+      };
+      activeBtn.classList.add(classMap[template]);
+
+      // Update dynamic fields
+      renderDynamicFields(template);
+    }
+
+    function renderDynamicFields(template) {
+      const container = document.getElementById('dynamic-fields');
+      container.style.opacity = '0';
+
+      setTimeout(() => {
+        if (template === 'onboarding') {
+          container.innerHTML = `
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">Kickoff Date</div>
+                <input type="date" class="field-input" id="kickoffDate">
+              </div>
+              <div class="field-group">
+                <div class="field-label">Your Contact Person</div>
+                <input type="text" class="field-input" id="contactPerson" placeholder="e.g. Sunny">
+              </div>
+            </div>
+          `;
+        } else if (template === 'inprogress') {
+          container.innerHTML = `
+            <div class="field-group">
+              <div class="field-label">✅ Completed Work</div>
+              <input type="text" class="field-input" id="completedWork" placeholder="e.g. Core structure built & reviewed">
+            </div>
+            <div class="field-group">
+              <div class="field-label">🔄 Currently Active</div>
+              <input type="text" class="field-input" id="activeWork" placeholder="e.g. UI design & responsiveness">
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">🎯 Up Next</div>
+                <input type="text" class="field-input" id="upNext" placeholder="e.g. Testing & deployment">
+              </div>
+              <div class="field-group">
+                <div class="field-label">📅 Target Date</div>
+                <input type="date" class="field-input" id="targetDate">
+              </div>
+            </div>
+          `;
+        } else if (template === 'deboarding') {
+          container.innerHTML = `
+            <div class="field-group">
+              <div class="field-label">🔗 Live Link / Files</div>
+              <input type="text" class="field-input" id="liveLink" placeholder="e.g. https://example.com">
+            </div>
+            <div class="field-group">
+              <div class="field-label">📁 Access Credentials</div>
+              <input type="text" class="field-input" id="credentials" placeholder="e.g. Admin login shared via DM">
+            </div>
+            <div class="field-group">
+              <div class="field-label">📝 What Was Built</div>
+              <input type="text" class="field-input" id="whatBuilt" placeholder="e.g. Full-stack website with CMS">
+            </div>
+          `;
+        }
+        container.style.opacity = '1';
+      }, 150);
+    }
+
+    // ——— Build Message ———
+
+    function buildMessage() {
+      const clientName = document.getElementById('clientName')?.value || '[Client]';
+      const projectName = document.getElementById('projectName')?.value || '[Project Name]';
+      const scope = document.getElementById('scope')?.value || '[Scope]';
+
+      let message = '';
+
+      if (currentTemplate === 'onboarding') {
+        const kickoffDate = document.getElementById('kickoffDate')?.value || '[Date]';
+        const contactPerson = document.getElementById('contactPerson')?.value || '[Contact]';
+        const formattedDate = kickoffDate !== '[Date]'
+          ? new Date(kickoffDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+          : '[Date]';
+
+        message = `Hey ${clientName} 👋\n\nYou're officially in. Here's everything that just got set in motion:\n\n` +
+          `📌 *PROJECT DETAILS*\n` +
+          `▸ Project: ${projectName}\n` +
+          `▸ Scope: ${scope}\n` +
+          `▸ Kickoff Date: ${formattedDate}\n` +
+          `▸ Your Contact: ${contactPerson}\n\n` +
+          `We've mapped your workflow, scoped the system, and we're building from day one. No fluff — just clean execution.\n\n` +
+          `— The Orchestrators`;
+
+      } else if (currentTemplate === 'inprogress') {
+        const completedWork = document.getElementById('completedWork')?.value || '[Completed tasks]';
+        const activeWork = document.getElementById('activeWork')?.value || '[Active tasks]';
+        const upNext = document.getElementById('upNext')?.value || '[Next milestone]';
+        const targetDate = document.getElementById('targetDate')?.value || '[Date]';
+        const formattedDate = targetDate !== '[Date]'
+          ? new Date(targetDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+          : '[Date]';
+
+        message = `Hey ${clientName} ⚡\n\nQuick update on *${projectName}* — here's where things stand:\n\n` +
+          `✅ *Completed:* ${completedWork}\n` +
+          `🔄 *Currently Active:* ${activeWork}\n` +
+          `🎯 *Up Next:* ${upNext}\n` +
+          `📅 *On Track For:* ${formattedDate}\n\n` +
+          `Things are moving. We'll flag you when the next checkpoint is ready.\n\n` +
+          `— The Orchestrators`;
+
+      } else if (currentTemplate === 'deboarding') {
+        const liveLink = document.getElementById('liveLink')?.value || '[Link]';
+        const credentials = document.getElementById('credentials')?.value || '[If applicable]';
+        const whatBuilt = document.getElementById('whatBuilt')?.value || '[Summary]';
+
+        message = `Hey ${clientName} 🎉\n\n*${projectName}* is done. It's been a clean build — here's everything you need:\n\n` +
+          `📦 *YOUR HANDOVER*\n` +
+          `▸ 🔗 Live Link: ${liveLink}\n` +
+          `▸ 📁 Credentials: ${credentials}\n` +
+          `▸ 📝 What Was Built: ${whatBuilt}\n\n` +
+          `The system is yours now — use it well. If you ever need to scale, automate, or expand, you know where to find us.\n\n` +
+          `🙌 Thanks for trusting us with your vision.\n\n` +
+          `— The Orchestrators`;
+      }
+
+      return message;
+    }
+
+    // ——— Build Email Subject ———
+
+    function getEmailSubject() {
+      const projectName = document.getElementById('projectName')?.value || 'Your Project';
+      const subjects = {
+        onboarding: `Project Initiated — ${projectName} | The Orchestrators`,
+        inprogress: `Work in Motion — ${projectName} | The Orchestrators`,
+        deboarding: `Delivered — ${projectName} | The Orchestrators`
+      };
+      return subjects[currentTemplate];
+    }
+
+    // ——— Send Email ———
+
+    function sendEmail() {
+      const email = document.getElementById('recipientEmail')?.value || '';
+      const subject = getEmailSubject();
+      const body = buildMessage();
+      
+      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body).replace(/%0A/g, '%0D%0A')}`;
+      
+      // Auto-copy as backup first
+      navigator.clipboard.writeText(body).then(() => {
+        showToast('📋 Body auto-copied to clipboard!');
+        
+        // Then try to open mailto
+        setTimeout(() => {
+          const link = document.createElement('a');
+          link.href = mailtoLink;
+          link.click();
+          showToast('📩 Opening Default Mail App...');
+        }, 1000);
+      });
+    }
+
+    // ——— Send via Gmail Web ———
+
+    function sendViaGmail() {
+      const email = document.getElementById('recipientEmail')?.value || '';
+      const subject = encodeURIComponent(getEmailSubject());
+      const body = encodeURIComponent(buildMessage()).replace(/%0A/g, '%0D%0A');
+      
+      const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`;
+      window.open(gmailLink, '_blank');
+      showToast('🌐 Opening Gmail Web...');
+    }
+
+    // ——— Copy Message ———
+
+    function copySubject() {
+      const subject = getEmailSubject();
+      navigator.clipboard.writeText(subject).then(() => {
+        showToast('📋 Subject copied!');
+      });
+    }
+
+    function copyMessage() {
+      const body = buildMessage();
+      navigator.clipboard.writeText(body).then(() => {
+        showToast('📋 Body copied to clipboard!');
+      }).catch(err => {
+        showToast('❌ Failed to copy');
+      });
+    }
+
+    // ——— Send WhatsApp ———
+
+    function sendWhatsApp() {
+      const phone = document.getElementById('recipientPhone')?.value;
+      if (!phone) {
+        showToast('⚠️ Please enter a WhatsApp number');
+        return;
+      }
+      const cleanPhone = phone.replace(/[^0-9]/g, '');
+      const text = encodeURIComponent(buildMessage());
+      window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
+      showToast('💬 Opening WhatsApp...');
+    }
+
+    // ——— Preview ———
+
+    function previewTemplate() {
+      const fileMap = {
+        onboarding: 'onboarding.html',
+        inprogress: 'in-progress.html',
+        deboarding: 'deboarding.html'
+      };
+      window.open(fileMap[currentTemplate], '_blank');
+    }
+
+    // ——— Toast ———
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // Set today's date as default for date inputs
+    document.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      const dateInputs = document.querySelectorAll('input[type="date"]');
+      dateInputs.forEach(input => input.value = today);
+    });
+  </script>
+
+</body>
+
+</html>
